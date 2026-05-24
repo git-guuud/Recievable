@@ -1,0 +1,43 @@
+# env / secrets
+.env
+.env.local
+.env.*.local
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lib/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.uv/
+*.egg-info/
+dist/
+build/
+*.so
+htmlcov/
+.coverage
+.pytest_cache/
+
+# Model artifacts (large binaries — store in S3/GCS)
+backend/risk_model/artifacts/*.joblib
+backend/risk_model/artifacts/*.json
+
+# Next.js
+frontend/*/node_modules/
+frontend/*/.next/
+frontend/*/out/
+frontend/*/.env
+frontend/*/.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
