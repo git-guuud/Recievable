@@ -385,12 +385,12 @@ Output: a feature vector capturing entity age, jurisdiction risk score, status f
 **Calibration:** Isotonic regression on a holdout set to ensure predicted probabilities match observed frequencies. A model that says "5%" should default 5% of the time. This is critical; uncalibrated probabilities are useless for pricing.
 
 **Training data:** Public credit-default datasets as a proxy. Candidates ranked by relevance:
-1. **SBA loan default dataset** (US Small Business Administration) — real small-business loans with outcomes. Closest to invoice factoring economics.
+1. **HighRadius AR dataset** — real accounts-receivable invoices with payment outcomes (clear date vs. due date). Direct match to invoice factoring economics.
 2. **Lending Club dataset** — consumer + small-business loans.
 3. **Trade-credit datasets on Kaggle / Mendeley** — direct proxy but smaller.
 4. **UCI "default of credit card clients"** — weakest fit but largest sample.
 
-Plan: train on SBA primary, evaluate on a Kaggle trade-credit set for distribution-shift sanity check. We document this clearly — judges respect honesty about training data limitations.
+Plan: train on HighRadius AR primary, evaluate on a Kaggle trade-credit set for distribution-shift sanity check. We document this clearly — judges respect honesty about training data limitations.
 
 **Features (target set):**
 - Payer entity age (years since incorporation)
@@ -517,7 +517,7 @@ Four contracts deployed on Mantle: `InvoiceNFT`, `FactoringPool`, `ModelRegistry
 
 ## 12. Open questions / decisions to lock down before Day 1
 
-- **Training dataset:** SBA loans is the leading candidate, but we need to verify the feature schema can be mapped to our use case. Two hours of due diligence on Day 1.
+- **Training dataset:** HighRadius AR is the leading candidate, but we need to verify the feature schema can be mapped to our use case. Two hours of due diligence on Day 1.
 - **Vision-LLM choice:** Claude 3.5 Sonnet vs. GPT-4o for extraction. Test both on 5 sample invoices Day 1. Pick whichever has better field-level accuracy.
 - **Privy vs. other wallet provider:** Privy is mentioned in RealClaw docs and likely the path of least resistance. Confirm Mantle support.
 - **Mantle testnet specifics:** Sepolia bridge, USDC testnet contract address, RPC reliability. Set up Day 1.

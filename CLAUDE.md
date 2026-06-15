@@ -13,7 +13,7 @@ Design doc tags every component as **[BUILD]** (we write code) or **[PITCH]** (s
 - Contracts: Solidity 0.8.24+, Foundry, OpenZeppelin v5
 - Backend: Python 3.11+, FastAPI, `uv`
 - ML: LightGBM, scikit-learn isotonic calibration, SHAP, joblib
-- Vision-LLM: Claude 3.5 Sonnet API, JSON mode, model string pinned in `.env`
+- Vision-LLM: Gemini 2.5 Flash API (free tier), structured output via `response_schema`, model string pinned in `.env`. Swapped from Claude to zero out extraction cost; only OK because demo invoices are synthetic with no real PII (design §9). Revisit if real invoices flow through.
 - Frontend: Next.js 14 app router, TypeScript strict, Tailwind, shadcn/ui, wagmi/viem
 - Wallet: Privy
 - DB: Postgres via Supabase

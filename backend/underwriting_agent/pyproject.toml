@@ -15,8 +15,8 @@ dependencies = [
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-[tool.uv]
-dev-dependencies = ["pytest>=8.3", "pytest-asyncio>=0.24"]
+[dependency-groups]
+dev = ["pytest>=8.3", "pytest-asyncio>=0.24"]
 
 [project.scripts]
 serve = "underwriting_agent.main:main"

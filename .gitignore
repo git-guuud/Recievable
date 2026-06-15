@@ -3,11 +3,10 @@
 .env.local
 .env.*.local
 
-# Foundry
+# Foundry (lib/ is vendored as git submodules — see .gitmodules)
 contracts/out/
 contracts/cache/
 contracts/broadcast/
-contracts/lib/
 
 # Python
 __pycache__/
@@ -15,6 +14,12 @@ __pycache__/
 .venv/
 .uv/
 *.egg-info/
+
+# Lifecycle monitor runtime output (local state + generated synthetic invoices)
+backend/lifecycle_monitor/ledger.json
+backend/lifecycle_monitor/synthetic_runs/
+backend/lifecycle_monitor/out/
+backend/lifecycle_monitor/synthetic_invoices/
 dist/
 build/
 *.so
@@ -25,6 +30,9 @@ htmlcov/
 # Model artifacts (large binaries — store in S3/GCS)
 backend/risk_model/artifacts/*.joblib
 backend/risk_model/artifacts/*.json
+
+# Datasets (large; not version-controlled — see data/README or design.md §8.3)
+backend/risk_model/data/*.csv
 
 # Next.js
 frontend/*/node_modules/

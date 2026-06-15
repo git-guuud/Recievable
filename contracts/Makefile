@@ -1,8 +1,8 @@
 .PHONY: install build test deploy-testnet
 
 install:
-	forge install OpenZeppelin/openzeppelin-contracts@v5.0.2 --no-commit
-	forge install foundry-rs/forge-std --no-commit
+	forge install OpenZeppelin/openzeppelin-contracts@v5.0.2
+	forge install foundry-rs/forge-std
 
 build:
 	forge build

@@ -1,3 +1,78 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  * {
+    border-color: theme("colors.line");
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgba(30, 122, 82, 0.18);
+  }
+}
+
+@layer components {
+  /* ---------------------------------------------------------------- buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] text-sm font-semibold
+      transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green/40 focus-visible:ring-offset-2
+      focus-visible:ring-offset-canvas;
+  }
+  .btn-primary {
+    @apply btn bg-green px-5 py-3 text-white shadow-btn hover:bg-green-hover active:translate-y-px;
+  }
+  .btn-secondary {
+    @apply btn border border-line-strong bg-white px-5 py-3 text-ink hover:border-faint/60 active:translate-y-px;
+  }
+  .btn-ghost {
+    @apply btn px-2 py-2 text-green hover:bg-green/5;
+  }
+  .btn-sm {
+    @apply px-3.5 py-2 text-[13px];
+  }
+
+  /* ------------------------------------------------------------------ cards */
+  .card {
+    @apply rounded-[14px] border border-line bg-white p-5 shadow-card;
+  }
+
+  /* ----------------------------------------------------------------- inputs */
+  .input {
+    @apply w-full rounded-[9px] border border-line-strong bg-white px-3.5 py-3 text-sm text-ink
+      placeholder:text-faintest transition-shadow
+      focus:border-green focus:outline-none focus:ring-[3px] focus:ring-green/10;
+  }
+  .input-mono {
+    @apply input font-mono;
+  }
+
+  /* ----------------------------------------------------------------- labels */
+  .field-label {
+    @apply font-mono text-[11px] font-semibold uppercase tracking-[0.03em] text-faint;
+  }
+  .kpi-label {
+    @apply font-mono text-[10.5px] uppercase tracking-[0.03em] text-faint;
+  }
+  .kpi-value {
+    @apply mt-1.5 font-mono text-2xl font-semibold tabular-nums text-ink;
+  }
+
+  /* ------------------------------------------------------------------ pills */
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full font-mono text-[11px] font-semibold;
+  }
+  .pill-onchain {
+    @apply pill border border-[#CDE6E6] bg-[#E5F1F1] px-3 py-1.5 text-[#1F6E6E];
+  }
+}
