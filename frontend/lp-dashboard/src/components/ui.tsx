@@ -218,7 +218,7 @@ export function Sidebar() {
   const { ready, authenticated, login } = usePrivy();
 
   return (
-    <aside className="flex w-[218px] shrink-0 flex-col bg-green-forest2 px-3.5 py-[22px] text-[#C8DECF]">
+    <aside className="sticky top-0 flex h-screen w-[218px] shrink-0 flex-col self-start overflow-y-auto bg-green-forest2 px-3.5 py-[22px] text-[#C8DECF]">
       <Link href="/" className="flex items-center gap-2.5 px-2 pb-6">
         <span className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-gradient-to-b from-[#5FB985] to-[#2E8C5E]">
           <span className="text-base font-extrabold text-[#06281A]">R</span>

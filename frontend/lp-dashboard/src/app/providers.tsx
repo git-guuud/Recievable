@@ -11,7 +11,15 @@ const wagmiConfig = createConfig({
   transports: { [mantleSepolia.id]: http() },
 });
 
-const queryClient = new QueryClient();
+// Chain reads hit Mantle's load-balanced public RPC, which has read-replica lag.
+// React Query's default refetch-on-window-focus made dashboard values visibly flicker
+// between replica snapshots every time the tab regained focus. Read on mount and on
+// explicit refetch/invalidate (faucet/deposit/withdraw still call those) — not on focus.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { refetchOnWindowFocus: false, staleTime: 30_000 },
+  },
+});
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID;

@@ -205,7 +205,7 @@ export function Sidebar() {
   const address = user?.wallet?.address;
 
   return (
-    <aside className="flex w-56 shrink-0 flex-col border-r border-line bg-white px-4 py-[22px]">
+    <aside className="sticky top-0 flex h-screen w-56 shrink-0 flex-col self-start overflow-y-auto border-r border-line bg-white px-4 py-[22px]">
       <Link href="/" className="flex items-center gap-2.5 px-2 pb-[22px]">
         <MonogramR className="h-[30px] w-[30px]" />
         <span className="text-base font-extrabold tracking-tight text-ink">Receivable</span>

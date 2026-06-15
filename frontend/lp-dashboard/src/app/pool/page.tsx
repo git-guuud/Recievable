@@ -72,11 +72,34 @@ export default function PoolPage() {
   // Preview share/value out for the active tab.
   const depMinor = toMinor(Number(depositAmt) || 0);
   const sharesOut = ts > BigInt(0) && ta > BigInt(0) ? (depMinor * ts) / ta : depMinor;
-  const wdShares = withdrawShares.trim() === "" ? BigInt(0) : BigInt(Math.floor(Number(withdrawShares) || 0));
+  // The withdraw field is entered in human rUSDC (shares are 6-decimal, 1:1 at genesis),
+  // so scale to raw share units the same way deposits scale USDC — matching the displayed
+  // "You hold" / "You receive" figures. (Was read as raw units → off by 1e6.)
+  const wdShares = withdrawShares.trim() === "" ? BigInt(0) : toMinor(Number(withdrawShares) || 0);
   const valueOut = ts > BigInt(0) ? (wdShares * ta) / ts : BigInt(0);
 
   function refetchAll() {
     [totalAssets, totalShares, available, util, deployed, myShares, myBalance].forEach((q) => q.refetch());
+  }
+
+  // Mantle's load-balanced RPC lags after a write — an immediate re-read can hit a
+  // replica still serving pre-tx state, so the balance "doesn't update". Poll the
+  // wallet balance until it actually moves (or we give up), then refresh every query.
+  // Shared query keys mean this also updates the sidebar position card.
+  async function settleAndRefresh(prevBalance: bigint) {
+    if (publicClient && address) {
+      for (let i = 0; i < 12; i++) {
+        const now = (await publicClient.readContract({
+          address: CONTRACT_ADDRESSES.usdc,
+          abi: ERC20_ABI,
+          functionName: "balanceOf",
+          args: [address],
+        })) as bigint;
+        if (now !== prevBalance) break;
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
+    refetchAll();
   }
 
   async function handleFaucet() {
@@ -92,7 +115,7 @@ export default function PoolPage() {
         args: [address, toMinor(100000)],
       });
       await publicClient.waitForTransactionReceipt({ hash });
-      refetchAll();
+      await settleAndRefresh(bal);
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -146,7 +169,7 @@ export default function PoolPage() {
       await publicClient.waitForTransactionReceipt({ hash });
       setTxHash(hash);
       setDepositAmt("");
-      refetchAll();
+      await settleAndRefresh(bal);
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -156,17 +179,19 @@ export default function PoolPage() {
 
   async function handleWithdraw() {
     if (!address || !publicClient) return;
-    if (wdShares <= BigInt(0)) return setError("Enter a number of shares to withdraw.");
-    if (wdShares > shareBal) return setError("You don't hold that many shares.");
+    if (wdShares <= BigInt(0)) return setError("Enter an amount of rUSDC to withdraw.");
+    if (wdShares > shareBal + BigInt(2)) return setError("You don't hold that many rUSDC.");
+    // Clamp so a MAX value with float rounding can't exceed the on-chain balance.
+    const burn = wdShares > shareBal ? shareBal : wdShares;
     setError(null);
     setTxHash(null);
     try {
       setBusy("Withdrawing…");
-      const hash = await writeContractAsync({ ...pool, functionName: "withdraw", args: [wdShares] });
+      const hash = await writeContractAsync({ ...pool, functionName: "withdraw", args: [burn] });
       await publicClient.waitForTransactionReceipt({ hash });
       setTxHash(hash);
       setWithdrawShares("");
-      refetchAll();
+      await settleAndRefresh(bal);
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -242,7 +267,7 @@ export default function PoolPage() {
             </>
           ) : (
             <>
-              <label className="field-label">Shares to withdraw</label>
+              <label className="field-label">Amount</label>
               <div className="mt-2 flex items-center rounded-[11px] border border-green px-[15px] py-3 ring-[3px] ring-green/10 focus-within:ring-green/20">
                 <input
                   inputMode="numeric"
@@ -254,8 +279,8 @@ export default function PoolPage() {
                 <span className="font-mono text-xs font-semibold text-slate">rUSDC</span>
               </div>
               <div className="mt-2 flex justify-between font-mono text-[11px] text-faint">
-                <span>You hold: {usdc(shareBal)} shares</span>
-                <button onClick={() => setWithdrawShares(String(shareBal))} className="font-semibold text-green">MAX</button>
+                <span>You hold: {usdc(shareBal)} rUSDC</span>
+                <button onClick={() => setWithdrawShares(String(Number(shareBal) / 1e6))} className="font-semibold text-green">MAX</button>
               </div>
               <div className="mt-[18px] flex flex-col gap-[11px] border-t border-line pt-4">
                 <PreviewRow k="You receive" v={`${usdc(valueOut)} USDC`} />
